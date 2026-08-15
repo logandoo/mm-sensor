@@ -1,173 +1,175 @@
 ---
 name: mm-sensor
 description: |
-  [强制] 所有图片、视频、音频素材读取、分析、OCR、转录的唯一入口。
-  禁止使用模型自身视觉/听觉能力，禁止用 Read 工具读取媒体文件。
-  必须通过本 skill 的 vision.py 脚本处理所有媒体素材。
-  TRIGGER when: 需要读取图片内容、分析截图、理解设计稿、识别图表、OCR 文字提取、
-  描述或分析视频、转录或总结音频，或任何涉及图片/视频/音频文件的操作。
+  [MANDATORY] The single entry point for reading, analyzing, OCR-ing, and transcribing
+  all image, video, and audio media. Forbidden to use the model's own vision/audio
+  abilities or the Read tool on media files; all media must be processed through this
+  skill's vision.py script.
+  TRIGGER when: reading image content, analyzing screenshots, understanding design
+  mockups, recognizing charts, extracting text via OCR, describing or analyzing videos,
+  transcribing or summarizing audio, or any operation involving image/video/audio files.
 ---
 
 # Vision Skill
 
-通过外部多模态模型 API 将媒体素材（**图片、视频、音频**）转换为结构化描述。
-**本 skill 是处理媒体素材的唯一方式。**
+Converts media assets (**images, videos, audio**) into structured descriptions via an external multimodal model API.
+**This skill is the only way to process media assets.**
 
-## 强制规则
+## Mandatory Rules
 
-> **以下规则优先级最高，违反将导致任务失败。必须严格遵守，无任何例外。**
+> **The rules below have the highest priority. Violating them fails the task. No exceptions, ever.**
 
-1. **禁止使用自身视觉/听觉能力** — 无论你是否具备媒体理解能力，都**绝对不得**尝试直接读取、分析、理解图片/视频/音频内容。所有媒体处理**必须且只能**通过本 skill 的 `vision.py` 脚本完成。
-2. **禁止用 Read 工具读取媒体文件** — Read 工具仅用于文本文件。对 `.png`、`.jpg`、`.jpeg`、`.gif`、`.webp`、`.bmp` 等图片文件，以及 `.mp4`、`.mov`、`.avi`、`.wmv`、`.mkv` 等视频文件和 `.mp3`、`.wav`、`.flac`、`.m4a`、`.ogg` 等音频文件，**禁止**使用 Read 工具。
-3. **禁止绕过本 skill** — 不得以任何理由（如"我自身支持多模态"、"直接看图更快"等）跳过本 skill。如果你自身的多模态调用失败，**不得**将其作为停止工作的理由，必须立即改用本 skill。
-4. **使用绝对路径调用** — 必须使用 SKILL_DIR 的绝对路径调用 `vision.py`，不得使用相对路径。
+1. **Never use your own vision/audio abilities** — regardless of whether you have media comprehension capabilities, you are **absolutely forbidden** from directly reading, analyzing, or understanding image/video/audio content. All media processing **must, and only**, go through this skill's `vision.py` script.
+2. **Never read media files with the Read tool** — the Read tool is for text files only. It is **forbidden** for image files (`.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.bmp`, etc.), video files (`.mp4`, `.mov`, `.avi`, `.wmv`, `.mkv`, etc.), and audio files (`.mp3`, `.wav`, `.flac`, `.m4a`, `.ogg`, etc.).
+3. **Never bypass this skill** — do not skip it for any reason (e.g., "I support multimodal natively", "faster to look at the image directly"). If your own multimodal calls fail, that is **not** a valid reason to stop working — switch to this skill immediately.
+4. **Always call with an absolute path** — `vision.py` must be invoked with the absolute path of SKILL_DIR, never a relative path.
 
-## 路径定义
+## Path Definitions
 
-**SKILL_DIR** = 本 SKILL.md 文件所在的目录。
+**SKILL_DIR** = the directory containing this SKILL.md file.
 
-根据 skill 加载来源确定 SKILL_DIR：
-- 若 skill 从 `~/.config/opencode/skills/mm-sensor/` 加载 → `SKILL_DIR=~/.config/opencode/skills/mm-sensor`
-- 若 skill 从 `.opencode/skills/mm-sensor/` 加载 → `SKILL_DIR=.opencode/skills/mm-sensor`（转为绝对路径）
+SKILL_DIR is determined by where the skill was loaded from:
+- Loaded from `~/.config/opencode/skills/mm-sensor/` → `SKILL_DIR=~/.config/opencode/skills/mm-sensor`
+- Loaded from `.opencode/skills/mm-sensor/` → `SKILL_DIR=.opencode/skills/mm-sensor` (resolve to absolute path)
 
-`vision.py` 和 `config.toml` 均位于 SKILL_DIR 中。`vision.py` 会自动从自身所在目录查找 `config.toml`，无需手动指定 `--config`。
+`vision.py` and `config.toml` both live in SKILL_DIR. `vision.py` automatically looks up `config.toml` in its own directory — no need to pass `--config` manually.
 
-## 调用方式
+## Usage
 
 ```bash
-# 单张图片（最常用）
+# Single image (most common)
 python3 {SKILL_DIR}/vision.py /path/to/image.png
 
-# 视频描述（本地文件，超出大小限制会自动压缩）
+# Video description (local file; auto-compressed if over the size limit)
 python3 {SKILL_DIR}/vision.py /path/to/video.mp4
 
-# 视频描述（指定抽帧率和分辨率）
+# Video description (custom frame rate and resolution)
 python3 {SKILL_DIR}/vision.py --fps 3 --media-resolution max /path/to/video.mp4
 
-# 音频转录/总结（本地文件）
+# Audio transcription/summary (local file)
 python3 {SKILL_DIR}/vision.py /path/to/audio.mp3
 
-# 指定精度级别
+# Specify detail level
 python3 {SKILL_DIR}/vision.py --detail high /path/to/image.png
 
-# 指定输出格式
+# Specify output format
 python3 {SKILL_DIR}/vision.py --format json /path/to/image.png
 
-# 多个素材（可混合图片/视频/音频，各自独立调用）
+# Multiple assets (images/videos/audio can be mixed; each handled independently)
 python3 {SKILL_DIR}/vision.py /img1.png /video.mp4 /audio.mp3
 
-# 使用自定义配置文件
+# Custom config file
 python3 {SKILL_DIR}/vision.py --config /path/to/custom-config.toml /img.png
 
-# 能力探针（不消耗 token）：打印当前模型对 image/video/audio 的有效支持
+# Capability probe (no tokens consumed): prints effective media support of the current model
 python3 {SKILL_DIR}/vision.py --probe
 ```
 
-**注意**: 调用时请将 `{SKILL_DIR}` 替换为实际绝对路径，例如：
+**Note**: replace `{SKILL_DIR}` with the actual absolute path, e.g.:
 ```bash
 python3 ~/.config/opencode/skills/mm-sensor/vision.py /path/to/video.mp4
 ```
 
-## 参数说明
+## Arguments
 
-| 参数 | 说明 | 默认值 |
-|------|------|--------|
-| `--detail` | 精度级别: low / medium / high | medium |
-| `--format` | 输出格式: html / json | html |
-| `--config` | 配置文件路径 | 脚本同目录 config.toml |
-| `--output` | 输出文件路径 | stdout |
-| `--fps` | 视频抽帧率，范围 [0.1, 10]（仅视频有效） | 2.0 |
-| `--media-resolution` | 视频帧分辨率: default / max | default |
-| `--probe` | 能力探针：输出模型有效媒体能力 JSON 并退出（不处理素材、不消耗 token） | - |
+| Argument | Description | Default |
+|----------|-------------|---------|
+| `--detail` | Detail level: low / medium / high | medium |
+| `--format` | Output format: html / json | html |
+| `--config` | Path to the config file | config.toml in the script directory |
+| `--output` | Output file path | stdout |
+| `--fps` | Video frame rate, range [0.1, 10] (video only) | 2.0 |
+| `--media-resolution` | Video frame resolution: default / max | default |
+| `--probe` | Capability probe: prints the model's effective media capabilities as JSON and exits (no media processing, no tokens) | - |
 
-## 精度级别
+## Detail Levels
 
-| 级别 | 名称 | 图片描述内容 | 视频/音频描述内容 | 适用场景 |
-|------|------|--------------|-------------------|----------|
-| `low` | 概览级 | 主要元素、整体布局、关键文本 | 视频：主题、主要场景、关键事件；音频：主题、要点 | 快速了解素材 |
-| `medium` | 结构级 | 元素层级、位置关系、样式概要 | 视频：时间线分段、人物动作、字幕、音频特征；音频：说话人、分段主题 | 理解素材结构 |
-| `high` | 详细级 | 完整细节、精确样式、所有文本 | 视频：精确时间线、全部画面/字幕/音频细节；音频：完整转录、逐字稿 | 精确还原素材 |
+| Level | Name | Image description content | Video/audio description content | Use case |
+|-------|------|---------------------------|---------------------------------|----------|
+| `low` | Overview | Main elements, overall layout, key text | Video: topic, main scenes, key events; Audio: topic, key points | Quickly get to know the asset |
+| `medium` | Structure | Element hierarchy, positional relationships, style summary | Video: timeline segments, people's actions, subtitles, audio characteristics; Audio: speakers, per-segment topics | Understand the asset's structure |
+| `high` | Detailed | Full detail, precise styles, all text | Video: precise timeline, all visual/subtitle/audio detail; Audio: full transcription, verbatim transcript | Faithfully reproduce the asset |
 
-## 素材输入
+## Media Input
 
-| 方式 | 格式 | 图片示例 | 视频示例 | 音频示例 |
-|------|------|----------|----------|----------|
-| 本地文件 | 绝对路径或相对路径 | `/path/to/image.png` | `/path/to/video.mp4` | `/path/to/audio.mp3` |
-| URL | http/https 链接 | `https://example.com/img.jpg` | `https://example.com/v.mp4` | `https://example.com/a.wav` |
+| Way | Format | Image example | Video example | Audio example |
+|-----|--------|---------------|---------------|---------------|
+| Local file | Absolute or relative path | `/path/to/image.png` | `/path/to/video.mp4` | `/path/to/audio.mp3` |
+| URL | http/https link | `https://example.com/img.jpg` | `https://example.com/v.mp4` | `https://example.com/a.wav` |
 | Base64 | data URI | `data:image/png;base64,...` | `data:video/mp4;base64,...` | `data:audio/wav;base64,...` |
 
-### 支持格式
+### Supported formats
 
-| 类型 | 支持格式 |
-|------|----------|
-| 图片 | PNG, JPG, JPEG, GIF, WebP, BMP, SVG |
-| 视频 | MP4, MOV, AVI, WMV, M4V, WebM, MKV, TS, FLV |
-| 音频 | MP3, WAV, FLAC, M4A, OGG, AAC, OPUS, WMA, AMR |
+| Type | Supported formats |
+|------|-------------------|
+| Image | PNG, JPG, JPEG, GIF, WebP, BMP, SVG |
+| Video | MP4, MOV, AVI, WMV, M4V, WebM, MKV, TS, FLV |
+| Audio | MP3, WAV, FLAC, M4A, OGG, AAC, OPUS, WMA, AMR |
 
-### 大小限制与自动压缩
+### Size limits and auto-compression
 
-Base64 传输上限默认 **50MB**（可在 config.toml 的 `max_media_mb` 调整）：
+The Base64 transfer limit defaults to **50MB** (adjustable via `max_media_mb` in config.toml):
 
-| 情况 | 行为 |
-|------|------|
-| 本地视频/音频 > 限制 | **自动用 ffmpeg 压缩**（视频重新编码降低码率，音频转 mp3），无需手动处理 |
-| 本地图片 > 限制 | 报错 `file_too_large`，需先手动压缩 |
-| URL 视频/音频 | 直接透传 URL 给 API（上限 300MB），不转 base64 |
-| URL 图片 | 下载后转 base64，同样受 50MB 上限约束（自 1.1 起，与本地文件一致） |
-| 系统无 ffmpeg 且文件超限 | 报错并提示手动压缩或改用 URL |
+| Situation | Behavior |
+|-----------|----------|
+| Local video/audio > limit | **Automatically compressed with ffmpeg** (video re-encoded at lower bitrate, audio converted to mp3); no manual work needed |
+| Local image > limit | Errors with `file_too_large`; compress manually first |
+| URL video/audio | URL passed through directly to the API (300MB limit), not converted to base64 |
+| URL image | Downloaded and converted to base64; subject to the same 50MB limit (since 1.1, same as local files) |
+| No ffmpeg on the system and file over limit | Errors and suggests manual compression or using a URL |
 
-## 素材压缩（手动）
+## Manual compression
 
-当需要手动压缩时（图片超限、或想减少 token 消耗）：
+When you need to compress manually (image over limit, or to reduce token consumption):
 
 ```bash
-# 图片（macOS sips，缩放长边到 2048px）
+# Image (macOS sips, scale longest side to 2048px)
 sips -Z 2048 input.png --out output.png
 
-# 图片（ImageMagick）
+# Image (ImageMagick)
 convert input.png -resize 2048x2048 -quality 85 output.jpg
 
-# 视频（降低码率/分辨率）
+# Video (lower bitrate/resolution)
 ffmpeg -i input.mp4 -c:v libx264 -b:v 2M -preset fast -c:a aac -b:a 128k output.mp4
 
-# 音频（转低码率 mp3）
+# Audio (convert to low-bitrate mp3)
 ffmpeg -i input.wav -c:a libmp3lame -b:a 128k output.mp3
 ```
 
-| 条件 | 建议 |
-|------|------|
-| 图片 > 2MB | 建议压缩 |
-| 图片 > 10MB | 强烈建议压缩 |
-| 图片长边 > 4096px | 建议缩放到 2048px |
-| 视频 > 50MB | 自动压缩（需 ffmpeg）或手动降低码率 |
-| 音频 > 50MB | 自动压缩（需 ffmpeg）或手动转 mp3 |
+| Condition | Suggestion |
+|-----------|------------|
+| Image > 2MB | Consider compressing |
+| Image > 10MB | Strongly consider compressing |
+| Image longest side > 4096px | Consider scaling to 2048px |
+| Video > 50MB | Auto-compressed (needs ffmpeg) or manually lower the bitrate |
+| Audio > 50MB | Auto-compressed (needs ffmpeg) or manually convert to mp3 |
 
-## 语义质量防御（拒答检测与重试）— 仅 `provider = "openai"`
+## Semantic quality defense (refusal detection & retry) — `provider = "openai"` only
 
-多模态模型偶发拒答/离题（如声称"无法直接处理音频文件"、"请提供文字描述"、空响应）。技能内置**分层检测**——词表无法枚举模型拒答的全部表面措辞，因此分两层：
+Multimodal models occasionally refuse or go off-topic (e.g., claiming "I cannot process audio files directly", "please provide a text description", or empty responses). The skill has built-in **layered detection** — no word list can enumerate every surface phrasing a refusal can take, so there are two tiers:
 
-- **Tier 1 拒答词表**：中英文拒答模式正则，高精度命中常见句式（媒体感知动词"无法查看/听到"为强信号；能力自陈"作为纯文本模型"；通用词"无法访问/未收到/无法处理"必须带媒体对象限定，避免误伤错误页/聊天截图等合法描述）。含引述防护：`对方说：我无法看到…`、`页面显示…无法加载图片` 这类**转述/界面文案**不算拒答
-- **Tier 2 结构信号（与措辞无关）**：响应含**指令性措辞**（"请提供/您可以尝试…"）却没有任何**内容证据**（描述性标记，如 时长/画面/按钮/音调——不含裸媒体名词，因拒答文本几乎总是点名媒体名词）→ 视为离题/拒答变体，捕获词表外的新花样。只检测响应开头 400 字符（拒答/指令只出现在开头）
-- **自动重试**：两层任一命中 → 用强指令 prompt（"直接描述素材内容，不要拒绝/索取信息"）重试一次；成功则标记 `quality="retried"`（最多 1 次，与懒降级叠加时最多 3 次 API 调用）
-- **仍拒答**：标记 `quality="refused"`，HTML 输出含可见质量警告块，JSON 输出 quality 字段——调用方知晓内容不可信
-- **边界**：通用幻觉（编造不存在的细节）无 ground truth 无法自动检测，需人工/关键词核验；空 content（仅推理）属 max_tokens 配置问题，建议增大。Tier 2 结构信号是近似启发式：极简描述（如"画面显示一只猫"含证据词则通过；不含证据词的简笔描述可能触发一次无害重试）
+- **Tier 1 refusal patterns**: bilingual (Chinese/English) refusal regexes with high precision on common phrasings (media-perception verbs like "cannot view/hear" are strong signals; capability self-declarations like "as a text-only model"; generic terms like "cannot access/not received/unable to process" require a media object qualifier to avoid false positives on legitimate descriptions of error pages/chat screenshots). Includes quotation protection: **reported speech / UI copy** like `they said: I cannot see...` or `the page shows... image failed to load` does not count as a refusal
+- **Tier 2 structural signal (wording-independent)**: a response with **instructional phrasing** ("please provide / you can try...") but no **content evidence** (descriptive markers such as duration/frame/button/tone — bare media nouns excluded, since refusal text almost always names the media noun) → treated as an off-topic/refusal variant, catching new tricks not in the word list. Only the first 400 characters of the response are checked (refusals/instructions only appear at the start)
+- **Auto-retry**: either tier hits → retry once with a strong-instruction prompt ("describe the media content directly, do not refuse or ask for information"); on success it is marked `quality="retried"` (at most 1 retry; combined with lazy fallback, at most 3 API calls)
+- **Still refusing**: marked `quality="refused"`, HTML output carries a visible quality warning block, JSON output carries the quality field — the caller knows the content is untrustworthy
+- **Limits**: generic hallucination (inventing details that don't exist) has no ground truth and cannot be auto-detected — needs manual/keyword verification; empty content (reasoning only) is a max_tokens configuration issue, consider increasing it. The Tier 2 structural signal is an approximate heuristic: minimal descriptions containing evidence words (e.g., "the image shows a cat") pass; terse descriptions without evidence words may trigger one harmless retry
 
-## 长图切片（tiling）— 仅 `provider = "openai"`
+## Long-screenshot tiling — `provider = "openai"` only
 
-高分辨率长截图/极端长宽比图片（高度 > 4000px 或 高/宽 > 4 且高 > 3000px）自动触发切片：
+High-resolution long screenshots / extreme-aspect-ratio images (height > 4000px, or height/width > 4 and height > 3000px) automatically trigger tiling:
 
-- ffmpeg 缩放（宽边 ≤ 2048，不放大）→ 从上到下切 2048px 高的条带（重叠 128px 防跨片切断）→ 一次调用以多图块整体描述
-- 上限 9 片，超出报 `file_too_large` 并提示手动分段
-- 输出标记 `processing.method="tiling"`（JSON）或 `data-processing="tiling"`（HTML）
-- 仅本地文件与 URL 图片触发；Base64 data URI 输入不切片
+- ffmpeg scales (width ≤ 2048, never upscales) → slices 2048px-tall strips from top to bottom (128px overlap to avoid cutting elements across slices) → describes the whole image as multiple tiles in a single call
+- Max 9 tiles; beyond that it errors with `file_too_large` and suggests manual segmentation
+- Output marked with `processing.method="tiling"` (JSON) or `data-processing="tiling"` (HTML)
+- Only local files and URL images trigger; Base64 data URI input is not tiled
 
-## 输出可追溯性
+## Output traceability
 
-每次输出携带 `model` 字段（JSON）/ `data-model`（HTML），调用方可知描述来源模型，便于判断可信度。**注意**：VLM 输出具有生成性，同一素材多次调用描述可能存在差异——`high` 精度旨在尽力还原，不保证像素级精确，重要场景请结合原始素材核对。
+Every output carries a `model` field (JSON) / `data-model` (HTML), so the caller knows which model produced the description and can judge trustworthiness. **Note**: VLM output is generative — repeated calls on the same asset may differ. `high` detail aims for best-effort fidelity, not pixel-perfect accuracy; for important scenarios, cross-check against the original asset.
 
-## 模型能力与降级（fallback）
+## Model capabilities & fallback
 
-**能力探针**：`python3 {SKILL_DIR}/vision.py --probe` 输出当前配置的有效能力 JSON（不消耗 token），供调用方（如 vibeweaver）决定素材采集与验证模式：
+**Capability probe**: `python3 {SKILL_DIR}/vision.py --probe` prints the effective capabilities of the current configuration as JSON (no tokens consumed), letting callers (e.g., vibeweaver) decide how to capture and verify media:
 
 ```json
 {
@@ -179,56 +181,56 @@ ffmpeg -i input.wav -c:a libmp3lame -b:a 128k output.mp3
 }
 ```
 
-- `media_capabilities` 留空/缺省 = `["image", "video", "audio"]`（向后兼容）
-- 配置错误（如 `media_capabilities` 写成字符串）→ `error` 非空且 exit 2
-- 支持 `--config` 指定任意配置文件探测；探测结果与 `process_media` 使用同一套解析逻辑
+- `media_capabilities` empty/omitted = `["image", "video", "audio"]` (backward compatible)
+- Config errors (e.g., `media_capabilities` written as a string) → `error` non-empty and exit 2
+- Supports `--config` to probe any config file; the probe uses the same parsing logic as `process_media`
 
-**探针机制**：模型能力通过 `config.toml` 的 `media_capabilities` 声明（不做费 token 的主动探测；OpenAI 兼容网关的错误信号不可靠）。留空 = 假定支持全部三种（向后兼容）。
+**Probe mechanism**: model capabilities are declared via `media_capabilities` in config.toml (no token-costly active probing; error signals from OpenAI-compatible gateways are unreliable). Empty = assumed to support all three (backward compatible).
 
-**降级路径**（仅 `provider = "openai"`）：
+**Fallback paths** (`provider = "openai"` only):
 
-| 素材类型 | 模型能力 | 行为 |
-|----------|----------|------|
-| 视频 | 不支持 video，但支持 image | **自动抽帧降级**：ffmpeg 均匀抽 9 帧为多张图片，按时间顺序以多图模式描述（输出标注 `fallback: video→image`） |
-| 视频 | 不支持 video，也不支持 image | 报错 `model_no_capability` |
-| 音频 | 不支持 audio | **跳过并提示**（非错误）：输出 `skipped` 标记 + 建议（HTML `data-skipped="model_no_audio_capability"` / JSON `skipped` 字段），调用成功、其余素材不受影响。音频是可选增量信号，无图可降级——调用方只需知晓缺失，无需重试 |
-| 图片 | 不支持 image | 报错 `model_no_capability` |
+| Media type | Model capability | Behavior |
+|------------|------------------|----------|
+| Video | No video, but image supported | **Automatic frame-sampling fallback**: ffmpeg samples 9 evenly spaced frames as images, described in chronological order via multi-image mode (output marked `fallback: video→image`) |
+| Video | Neither video nor image | Errors with `model_no_capability` |
+| Audio | No audio | **Skipped with a notice** (not an error): outputs a `skipped` marker + suggestion (HTML `data-skipped="model_no_audio_capability"` / JSON `skipped` field); the call succeeds and other assets are unaffected. Audio is an optional incremental signal with no image fallback — callers only need to know it's missing, no retry needed |
+| Image | No image | Errors with `model_no_capability` |
 
-**懒降级**：即使未声明能力，若视频直传请求被 API 拒绝且报错疑似"模态不支持"（如 not support / invalid video / only allow 等措辞），会自动按抽帧方式重试一次（`fallback.trigger = "api-error-fallback"`）。非模态类错误（限流、鉴权、"bad request" 等通用措辞）不会触发降级，避免掩盖真实错误。
+**Lazy fallback**: even without declared capability, if a direct video request is rejected by the API with an error resembling "modal not supported" (e.g., not support / invalid video / only allow), it automatically retries once via frame sampling (`fallback.trigger = "api-error-fallback"`). Non-modal errors (rate limits, auth, generic "bad request" phrasing) do not trigger fallback, avoiding masking real errors.
 
-**输出标记**：HTML 输出含 `data-fallback="video-to-image"` 与可见的 fallback 警告块（说明信息丢失）；JSON 输出含 `fallback` 字段（`from` / `to` / `method` / `trigger` / `limitation`）。**降级结果可能显著不完整**——抽帧描述丢失音轨、对话与运动信息，重要场景请改用支持视频的模型或人工核对。
+**Output markers**: HTML output contains `data-fallback="video-to-image"` and a visible fallback warning block (explaining lost information); JSON output contains a `fallback` field (`from` / `to` / `method` / `trigger` / `limitation`). **Fallback results can be significantly incomplete** — frame-sampled descriptions lose the audio track, dialogue, and motion. For important scenarios, use a video-capable model or verify manually.
 
 ```toml
-# 只支持图片的模型（如 llava、qwen-vl 等）:
+# Image-only models (e.g., llava, qwen-vl, etc.):
 [vision]
 provider = "openai"
 media_capabilities = ["image"]
 ```
 
-## 配置模型
+## Configuring the model
 
-编辑 `{SKILL_DIR}/config.toml`：
+Edit `{SKILL_DIR}/config.toml`:
 
 ```toml
 [vision]
 provider = "openai"                              # openai | anthropic
-base_url = "https://api.openai.com/v1"           # OpenAI 兼容 API 地址
-api_key = "sk-xxx"                               # API 密钥（支持环境变量: ${ENV_VAR}）
-model_name = "gpt-4o"                            # 支持媒体输入的多模态模型
+base_url = "https://api.openai.com/v1"           # OpenAI-compatible API endpoint
+api_key = "sk-xxx"                               # API key (env var supported: ${ENV_VAR})
+model_name = "gpt-4o"                            # Multimodal model supporting media input
 max_tokens = 16384
 temperature = 0.1
 timeout = 300
-max_media_mb = 50                                # Base64 大小上限（MB），超出自动压缩
-fps = 2.0                                        # 视频抽帧率 [0.1, 10]
-media_resolution = "default"                     # 视频帧分辨率: default | max
-# media_capabilities = ["image", "video", "audio"]  # 模型能力声明（留空=全部支持）；只支持图片填 ["image"]
-# image_detail = "medium"                        # 图片 detail 参数（部分 OpenAI 兼容网关不支持该字段，默认不发送）
-# system_prompt = "You are a helpful assistant." # 可选系统提示词
+max_media_mb = 50                                # Base64 size limit (MB); oversized files auto-compress
+fps = 2.0                                        # Video frame rate [0.1, 10]
+media_resolution = "default"                     # Video frame resolution: default | max
+# media_capabilities = ["image", "video", "audio"]  # Declared model capabilities (empty = all); image-only: ["image"]
+# image_detail = "medium"                        # Image detail param (unsupported by some OpenAI-compatible gateways; not sent by default)
+# system_prompt = "You are a helpful assistant." # Optional system prompt
 ```
 
-**注意**：视频/音频联合理解需要模型本身支持对应模态（如原生全模态模型）；部分网关不接受 `image_detail` 等非通用字段，默认留空不发送。
+**Note**: joint image/video/audio understanding requires a model that natively supports those modalities; some gateways reject non-standard fields like `image_detail`, so it is left empty by default and not sent.
 
-也支持 Anthropic（仅图片）：
+Anthropic is also supported (images only):
 
 ```toml
 [vision]
@@ -238,58 +240,58 @@ api_key = "sk-ant-xxx"
 model_name = "claude-3-5-sonnet-20241022"
 ```
 
-API Key 支持环境变量引用：`api_key = "${MY_API_KEY}"`
+API keys support environment variable references: `api_key = "${MY_API_KEY}"`
 
-## 输出格式
+## Output formats
 
-### HTML 格式（默认）
+### HTML format (default)
 
-输出语义化 HTML，包含 `data-media-type`（image/video/audio）、`data-source`、`data-detail`、`data-timestamp` 等元数据属性。详见 [vision-spec.md](vision-spec.md)。
+Outputs semantic HTML with metadata attributes including `data-media-type` (image/video/audio), `data-source`, `data-detail`, `data-timestamp`. See [vision-spec.md](vision-spec.md) for details.
 
-### JSON 格式
+### JSON format
 
-输出结构化 JSON，包含 `version`、`timestamp`、`images` / `videos` / `audios` 数组和 `errors` 数组。详见 [vision-spec.md](vision-spec.md)。
+Outputs structured JSON with `version`, `timestamp`, `images` / `videos` / `audios` arrays and an `errors` array. See [vision-spec.md](vision-spec.md) for details.
 
-## 错误处理
+## Error handling
 
-调用失败时输出错误信息（不会导致脚本崩溃），由调用方决定后续处理。
+Failed calls output an error message (the script never crashes); the caller decides what to do next.
 
-| 类型 | 说明 |
-|------|------|
-| `file_not_found` | 文件不存在 |
-| `invalid_url` | URL 无法访问 |
-| `api_error` | API 调用失败 |
-| `timeout` | 请求超时 |
-| `recognition_failed` | 模型无法识别素材 |
-| `file_too_large` | 文件超过大小限制（且无法自动压缩） |
-| `invalid_format` | 不支持的素材格式 |
-| `model_no_capability` | 模型不支持该素材类型且无降级路径——仅图片不支持、或视频同时缺 video+image 能力时（音频不支持走 skipped 提示而非此错误） |
+| Type | Description |
+|------|-------------|
+| `file_not_found` | File does not exist |
+| `invalid_url` | URL not reachable |
+| `api_error` | API call failed |
+| `timeout` | Request timed out |
+| `recognition_failed` | Model could not recognize the asset |
+| `file_too_large` | File exceeds the size limit (and cannot be auto-compressed) |
+| `invalid_format` | Unsupported asset format |
+| `model_no_capability` | Model does not support this media type and there is no fallback path — only when images are unsupported, or video lacks both video+image capability (audio unsupported produces a `skipped` notice instead of this error) |
 
-**跳过提示（非错误）**：音频遇 `model_no_audio_capability` 时输出 `skipped` 标记而非 error——HTML 含 `data-skipped="model_no_audio_capability"` 可见提示块，JSON 在对应数组条目含 `skipped` 字段（`reason` / `limitation` / `suggestion`），`errors` 数组为空，脚本 exit 0。调用方（如 vibeweaver）据此把音频判定降级为"跳过"，不影响其余素材。
+**Skipped notice (not an error)**: when audio hits `model_no_audio_capability`, a `skipped` marker is output instead of an error — HTML contains a visible notice block with `data-skipped="model_no_audio_capability"`, JSON contains a `skipped` field in the corresponding array entry (`reason` / `limitation` / `suggestion`), the `errors` array is empty, and the script exits 0. Callers (e.g., vibeweaver) treat audio as "skipped" accordingly; other assets are unaffected.
 
-## 典型工作流示例
+## Typical workflow examples
 
-当用户要求"看一下截图里的内容"时：
-
-```
-1. 确定 SKILL_DIR（本 SKILL.md 所在目录的绝对路径）
-2. 运行: python3 {SKILL_DIR}/vision.py /path/to/screenshot.png
-3. 解析输出结果，回答用户问题
-```
-
-当用户要求"看下这个视频/音频讲了什么"时：
+When the user asks "look at what's in this screenshot":
 
 ```
-1. 确定 SKILL_DIR（本 SKILL.md 所在目录的绝对路径）
-2. 运行: python3 {SKILL_DIR}/vision.py /path/to/video.mp4
-   或: python3 {SKILL_DIR}/vision.py /path/to/audio.mp3
-3. 解析输出结果，回答用户问题
+1. Determine SKILL_DIR (absolute path of the directory containing this SKILL.md)
+2. Run: python3 {SKILL_DIR}/vision.py /path/to/screenshot.png
+3. Parse the output and answer the user's question
 ```
 
-当 Read 工具读取到媒体文件路径引用时（如代码中的 `img src="logo.png"`、`<video src="demo.mp4">`）：
+When the user asks "what does this video/audio say":
 
 ```
-1. 确定媒体文件的绝对路径
-2. 运行: python3 {SKILL_DIR}/vision.py --detail low /path/to/logo.png
-3. 使用输出结果继续工作
+1. Determine SKILL_DIR (absolute path of the directory containing this SKILL.md)
+2. Run: python3 {SKILL_DIR}/vision.py /path/to/video.mp4
+   or: python3 {SKILL_DIR}/vision.py /path/to/audio.mp3
+3. Parse the output and answer the user's question
+```
+
+When the Read tool encounters a media file path reference (e.g., `img src="logo.png"`, `<video src="demo.mp4">` in code):
+
+```
+1. Determine the absolute path of the media file
+2. Run: python3 {SKILL_DIR}/vision.py --detail low /path/to/logo.png
+3. Continue working with the output
 ```

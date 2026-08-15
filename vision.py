@@ -358,102 +358,102 @@ def get_prompt(detail_level: str, media_kind: str = "image") -> str:
     """根据素材类型和精度级别生成 prompt"""
     if media_kind == "video":
         prompts = {
-            "low": """请用中文简要描述这个视频的主要内容。
+            "low": """Describe this video briefly in English.
 
-要求：
-1. 说明视频类型（演示视频、录屏、宣传片、监控录像等）
-2. 概述视频的主题和主要场景
-3. 按时间顺序列出关键事件或动作
-4. 如有字幕或画面文本，列出关键文字
-5. 使用简洁的结构化描述""",
+Requirements:
+1. State the video type (demo, screen recording, promo, surveillance footage, etc.)
+2. Summarize the topic and main scenes
+3. List key events or actions in chronological order
+4. If subtitles or on-screen text exist, list the key text
+5. Use a concise structured description""",
 
-            "medium": """请用中文详细描述这个视频的内容结构。
+            "medium": """Describe the content structure of this video in detail in English.
 
-要求：
-1. 说明视频类型、时长、画面风格
-2. 按时间线分段描述场景（每段注明起止时间、场景内容、人物/物体、动作）
-3. 描述主要人物或物体的外观和位置变化
-4. 列出所有可见的文本内容（字幕、标题、UI 文字等）
-5. 描述音频特征（背景音乐、旁白、对话、音效）
-6. 说明镜头语言（景别、角度、运动、转场）
-7. 使用结构化描述方式""",
+Requirements:
+1. State the video type, duration, and visual style
+2. Segment the scenes along a timeline (note start/end time, scene content, people/objects, actions for each segment)
+3. Describe the appearance and position changes of main people or objects
+4. List all visible text content (subtitles, titles, UI text, etc.)
+5. Describe audio characteristics (background music, narration, dialogue, sound effects)
+6. Explain the cinematography (shot size, angle, movement, transitions)
+7. Use a structured description""",
 
-            "high": """请用中文精确描述这个视频的所有细节。
+            "high": """Describe all details of this video precisely in English.
 
-要求：
-1. 说明视频类型、时长、分辨率、帧率、画面比例
-2. 按时间线精确分段（起止时间精确到秒），描述每个片段的完整内容
-3. 描述所有人物（外貌、衣着、表情、动作）和物体
-4. 完整列出所有字幕、旁白、对话和画面文本
-5. 描述镜头语言（景别、角度、运动、转场方式）
-6. 描述画面风格（色调、光线、特效）
-7. 描述音频细节（音轨内容、音量变化、背景声）
-8. 尽可能精确地还原所有时序细节""",
+Requirements:
+1. State the video type, duration, resolution, frame rate, and aspect ratio
+2. Segment precisely along the timeline (start/end to the second) and describe the full content of each segment
+3. Describe all people (appearance, clothing, expressions, actions) and objects
+4. List all subtitles, narration, dialogue, and on-screen text in full
+5. Describe the cinematography (shot size, angle, movement, transitions)
+6. Describe the visual style (color grading, lighting, effects)
+7. Describe audio details (track content, volume changes, background sounds)
+8. Reproduce all temporal details as precisely as possible""",
         }
     elif media_kind == "audio":
         prompts = {
-            "low": """请用中文简要描述这个音频的主要内容。
+            "low": """Describe this audio briefly in English.
 
-要求：
-1. 说明音频类型（语音、音乐、播客、会议录音等）
-2. 概述主题和要点
-3. 如为语音，列出主要说话内容和结论
-4. 使用简洁的结构化描述""",
+Requirements:
+1. State the audio type (speech, music, podcast, meeting recording, etc.)
+2. Summarize the topic and key points
+3. If it is speech, list the main spoken content and conclusions
+4. Use a concise structured description""",
 
-            "medium": """请用中文详细描述这个音频的内容。
+            "medium": """Describe the content of this audio in detail in English.
 
-要求：
-1. 说明音频类型、时长
-2. 如为语音：说明说话人数量、语言，按内容分段总结主题和要点
-3. 如为音乐：描述风格、节奏、乐器、人声
-4. 描述背景音、音效等环境信息
-5. 列出关键信息（数字、名称、结论等）
-6. 使用结构化描述方式""",
+Requirements:
+1. State the audio type and duration
+2. If speech: state the number of speakers and language, then summarize topics and key points by segment
+3. If music: describe the style, rhythm, instruments, and vocals
+4. Describe background sounds, sound effects, and other ambient information
+5. List key information (numbers, names, conclusions, etc.)
+6. Use a structured description""",
 
-            "high": """请用中文精确描述这个音频的所有细节。
+            "high": """Describe all details of this audio precisely in English.
 
-要求：
-1. 说明音频类型、时长
-2. 如为语音：区分说话人，尽量完整转录（逐字稿），标注语气和停顿，指出关键信息
-3. 如为音乐：描述结构（前奏、主歌、副歌等）、乐器、节奏型
-4. 描述所有可听到的声音元素及其大致出现时间
-5. 尽可能精确地还原所有音频内容""",
+Requirements:
+1. State the audio type and duration
+2. If speech: distinguish speakers, transcribe as completely as possible (verbatim), note tone and pauses, and point out key information
+3. If music: describe the structure (intro, verse, chorus, etc.), instruments, and rhythm patterns
+4. Describe all audible sound elements and their approximate timing
+5. Reproduce all audio content as precisely as possible""",
         }
     else:
         prompts = {
-            "low": """请用中文简要描述这张图片的主要内容。
+            "low": """Describe the main content of this image briefly in English.
 
-要求：
-1. 说明图片类型（截图、照片、图表等）
-2. 描述主要内容区域和布局
-3. 列出关键文本内容
-4. 使用简洁的描述，不需要详细样式信息
+Requirements:
+1. State the image type (screenshot, photo, diagram, etc.)
+2. Describe the main content areas and layout
+3. List key text content
+4. Use a concise description; no detailed style information needed
 
-请使用结构化的方式描述。""",
+Use a structured description.""",
 
-            "medium": """请用中文详细描述这张图片的结构。
+            "medium": """Describe the structure of this image in detail in English.
 
-要求：
-1. 说明图片类型和整体布局
-2. 描述各区域的元素类型和位置关系
-3. 列出主要样式信息（背景色、文字色等）
-4. 列出所有可见的文本内容
-5. 使用结构化的描述方式
+Requirements:
+1. State the image type and overall layout
+2. Describe the element types and positional relationships of each area
+3. List the main style information (background color, text color, etc.)
+4. List all visible text content
+5. Use a structured description
 
-请使用结构化的描述方式。""",
+Use a structured description.""",
 
-            "high": """请用中文精确描述这张图片的所有细节。
+            "high": """Describe all details of this image precisely in English.
 
-要求：
-1. 说明图片类型、分辨率、色彩模式
-2. 描述完整的元素层级结构
-3. 列出精确的样式信息（字号、边距、圆角、阴影等）
-4. 列出所有可见的文本内容
-5. 描述交互元素（按钮、输入框等）的状态
-6. 列出颜色、字体、间距的详细信息
-7. 尽可能精确地描述所有视觉细节
+Requirements:
+1. State the image type, resolution, and color scheme
+2. Describe the complete element hierarchy
+3. List precise style information (font size, margins, border radius, shadows, etc.)
+4. List all visible text content
+5. Describe the state of interactive elements (buttons, inputs, etc.)
+6. List detailed color, font, and spacing information
+7. Describe all visual details as precisely as possible
 
-请使用结构化的描述方式。""",
+Use a structured description.""",
         }
     return prompts.get(detail_level, prompts["medium"])
 
@@ -958,9 +958,9 @@ def is_suspicious(text: str, media_kind: str) -> bool:
 
 
 REFUSAL_RETRY_INSTRUCTION = (
-    "【重要】请直接描述或转录该素材的实际内容。"
-    "不要声称你无法查看、听到或处理该素材，也不要拒绝回答，"
-    "不要向用户索取额外信息或提供操作建议。"
+    "[IMPORTANT] Directly describe or transcribe the actual content of the media. "
+    "Do not claim you are unable to view, hear, or process the media, and do not refuse to answer. "
+    "Do not ask the user for additional information or provide operational advice."
 )
 
 

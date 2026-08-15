@@ -1,68 +1,68 @@
-# mm-sensor 描述规范
+# mm-sensor Description Specification
 
-本文档定义了视觉模型输出的 HTML 和 JSON 格式规范，覆盖**图片、视频、音频**三类素材。
-
----
-
-## 〇、素材类型
-
-| 素材类型 | 说明 | 输出标记 |
-|----------|------|----------|
-| `image` | 图片（截图、照片、图表、设计稿等） | `data-media-type="image"` / `images` 数组 |
-| `video` | 视频（演示、录屏、宣传片等） | `data-media-type="video"` / `videos` 数组 |
-| `audio` | 音频（语音、音乐、录音等） | `data-media-type="audio"` / `audios` 数组 |
+This document defines the HTML and JSON output format produced by the vision model, covering **images, videos, and audio** three asset types.
 
 ---
 
-## 一、精度级别
+## 0. Asset types
 
-### 1.1 Low（概览级）
-
-**用途**：快速了解图片主要内容
-
-**包含信息**：
-- 图片类型（截图、照片、图表、图标等）
-- 主要内容区域划分
-- 关键文本内容
-- 整体布局类型
-
-**不包含信息**：
-- 精确样式
-- 详细位置
-- 完整文本
-
-### 1.2 Medium（结构级）
-
-**用途**：理解页面结构和元素关系
-
-**包含信息**：
-- 图片类型和整体布局
-- 各区域的元素类型
-- 元素间的位置关系
-- 主要样式（背景色、文字色）
-- 所有可见文本
-
-**不包含信息**：
-- 精确像素值
-- 复杂样式细节
-
-### 1.3 High（详细级）
-
-**用途**：精确还原设计
-
-**包含信息**：
-- 完整元素层级结构
-- 精确样式（字号、边距、圆角、阴影）
-- 所有可见文本
-- 交互元素状态
-- 颜色、字体、间距详情
-- 分辨率和色彩模式
+| Asset type | Description | Output marker |
+|------------|-------------|---------------|
+| `image` | Images (screenshots, photos, diagrams, design mockups, etc.) | `data-media-type="image"` / `images` array |
+| `video` | Videos (demos, screen recordings, promos, etc.) | `data-media-type="video"` / `videos` array |
+| `audio` | Audio (speech, music, recordings, etc.) | `data-media-type="audio"` / `audios` array |
 
 ---
 
-## 二、HTML 输出规范
+## 1. Detail levels
 
-### 2.1 基本结构
+### 1.1 Low (overview)
+
+**Purpose**: quickly understand the main content of an image
+
+**Included**:
+- Image type (screenshot, photo, diagram, icon, etc.)
+- Main content area division
+- Key text content
+- Overall layout type
+
+**Not included**:
+- Precise styles
+- Detailed positions
+- Full text
+
+### 1.2 Medium (structure)
+
+**Purpose**: understand the page structure and element relationships
+
+**Included**:
+- Image type and overall layout
+- Element types of each region
+- Positional relationships between elements
+- Main styles (background color, text color)
+- All visible text
+
+**Not included**:
+- Exact pixel values
+- Complex style details
+
+### 1.3 High (detailed)
+
+**Purpose**: precisely reproduce the design
+
+**Included**:
+- Complete element hierarchy
+- Precise styles (font size, margins, border radius, shadows)
+- All visible text
+- Interactive element states
+- Color, font, and spacing details
+- Resolution and color scheme
+
+---
+
+## 2. HTML output specification
+
+### 2.1 Basic structure
 
 ```html
 <div class="vision-description" 
@@ -72,221 +72,221 @@
      data-timestamp="2024-01-01T12:00:00Z">
   
   <header class="image-metadata">
-    <!-- 元信息 -->
+    <!-- metadata -->
   </header>
   
   <main class="content-structure">
-    <!-- 内容结构 -->
+    <!-- content structure -->
   </main>
   
   <footer class="visual-details">
-    <!-- 视觉细节 -->
+    <!-- visual details -->
   </footer>
 </div>
 ```
 
-`data-media-type` 可选值：`image`（默认，兼容旧版）、`video`、`audio`。
-其他可选属性：`data-model`（模型名）、`data-quality`（retried/refused）、`data-processing`（tiling）、`data-fallback`（video-to-image 等）。
-降级/质量警告以 `<aside class="fallback-warning">` / `<aside class="quality-warning">` 块置于 `<main>` 之前，调用方应优先读取警告。
-视频素材的内容结构通常按时间线分段组织；音频素材的内容结构按说话人/主题分段组织。
+`data-media-type` values: `image` (default, backward compatible), `video`, `audio`.
+Other optional attributes: `data-model` (model name), `data-quality` (retried/refused), `data-processing` (tiling), `data-fallback` (video-to-image, etc.).
+Fallback/quality warnings are placed in `<aside class="fallback-warning">` / `<aside class="quality-warning">` blocks before `<main>`; callers should read the warnings first.
+Video content structure is usually segmented along a timeline; audio content structure is segmented by speaker/topic.
 
-### 2.2 元信息（header）
+### 2.2 Metadata (header)
 
 ```html
 <header class="image-metadata">
-  <span class="image-type" data-value="screenshot">截图</span>
+  <span class="image-type" data-value="screenshot">Screenshot</span>
   <span class="resolution" data-width="1920" data-height="1080">1920x1080</span>
-  <span class="color-scheme" data-value="light">浅色模式</span>
+  <span class="color-scheme" data-value="light">Light mode</span>
   <span class="file-size" data-bytes="1024000">1.0 MB</span>
 </header>
 ```
 
-**字段说明**：
+**Field description**:
 
-| 字段 | 说明 | 可选值 |
-|------|------|--------|
-| image-type | 图片类型 | screenshot, photo, diagram, chart, icon, illustration |
-| resolution | 分辨率 | WxH 格式 |
-| color-scheme | 色彩模式 | light, dark, mixed |
-| file-size | 文件大小 | 自动格式化 |
+| Field | Description | Values |
+|-------|-------------|--------|
+| image-type | Image type | screenshot, photo, diagram, chart, icon, illustration |
+| resolution | Resolution | WxH format |
+| color-scheme | Color scheme | light, dark, mixed |
+| file-size | File size | auto-formatted |
 
-### 2.3 内容结构（main）
+### 2.3 Content structure (main)
 
-#### 布局容器
+#### Layout containers
 
 ```html
 <main class="content-structure">
-  <!-- 导航区域 -->
+  <!-- navigation region -->
   <nav data-position="top" data-style="...">
     <ul>
-      <li>菜单项</li>
+      <li>Menu item</li>
     </ul>
   </nav>
   
-  <!-- 主内容区 -->
+  <!-- main content region -->
   <section data-layout="grid" data-columns="2" data-style="...">
     <article class="card" data-style="...">
-      <h2>标题</h2>
-      <p>内容</p>
+      <h2>Title</h2>
+      <p>Content</p>
     </article>
   </section>
   
-  <!-- 侧边栏 -->
+  <!-- sidebar -->
   <aside data-position="right" data-style="...">
-    <!-- 侧边内容 -->
+    <!-- sidebar content -->
   </aside>
   
-  <!-- 底部区域 -->
+  <!-- bottom region -->
   <footer data-position="bottom" data-style="...">
-    <!-- 底部内容 -->
+    <!-- bottom content -->
   </footer>
 </main>
 ```
 
-**布局属性**：
+**Layout attributes**:
 
-| 属性 | 说明 | 可选值 |
-|------|------|--------|
-| data-layout | 布局方式 | grid, flexbox, block, absolute |
-| data-columns | 列数 | 1, 2, 3, ... |
-| data-position | 位置 | top, bottom, left, right, center |
+| Attribute | Description | Values |
+|-----------|-------------|--------|
+| data-layout | Layout method | grid, flexbox, block, absolute |
+| data-columns | Column count | 1, 2, 3, ... |
+| data-position | Position | top, bottom, left, right, center |
 
-#### 常用元素
+#### Common elements
 
-**表单元素**：
+**Form elements**:
 ```html
 <form>
   <div class="form-group">
-    <label data-style="font-size: 14px; color: #666;">用户名</label>
+    <label data-style="font-size: 14px; color: #666;">Username</label>
     <input type="text" 
-           placeholder="请输入用户名" 
+           placeholder="Enter username" 
            data-style="border: 1px solid #ccc; padding: 8px;"/>
   </div>
   <button data-style="background: #007bff; color: white; padding: 10px 20px;">
-    登录
+    Log In
   </button>
 </form>
 ```
 
-**卡片元素**：
+**Card elements**:
 ```html
 <article class="card" data-style="background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
   <img src="..." alt="..." data-style="width: 100%; height: 200px; object-fit: cover;"/>
   <div class="card-body">
-    <h3 data-style="font-size: 18px; font-weight: 600;">卡片标题</h3>
-    <p data-style="font-size: 14px; color: #666;">卡片内容</p>
+    <h3 data-style="font-size: 18px; font-weight: 600;">Card title</h3>
+    <p data-style="font-size: 14px; color: #666;">Card content</p>
   </div>
 </article>
 ```
 
-**列表元素**：
+**List elements**:
 ```html
 <ul data-style="list-style: none; padding: 0;">
-  <li data-style="padding: 10px; border-bottom: 1px solid #eee;">列表项 1</li>
-  <li data-style="padding: 10px; border-bottom: 1px solid #eee;">列表项 2</li>
+  <li data-style="padding: 10px; border-bottom: 1px solid #eee;">List item 1</li>
+  <li data-style="padding: 10px; border-bottom: 1px solid #eee;">List item 2</li>
 </ul>
 ```
 
-**表格元素**：
+**Table elements**:
 ```html
 <table data-style="width: 100%; border-collapse: collapse;">
   <thead>
     <tr data-style="background: #f5f5f5;">
-      <th data-style="padding: 12px; text-align: left;">表头 1</th>
-      <th data-style="padding: 12px; text-align: left;">表头 2</th>
+      <th data-style="padding: 12px; text-align: left;">Header 1</th>
+      <th data-style="padding: 12px; text-align: left;">Header 2</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td data-style="padding: 12px; border-bottom: 1px solid #eee;">内容 1</td>
-      <td data-style="padding: 12px; border-bottom: 1px solid #eee;">内容 2</td>
+      <td data-style="padding: 12px; border-bottom: 1px solid #eee;">Content 1</td>
+      <td data-style="padding: 12px; border-bottom: 1px solid #eee;">Content 2</td>
     </tr>
   </tbody>
 </table>
 ```
 
-### 2.4 视觉细节（footer）
+### 2.4 Visual details (footer)
 
 ```html
 <footer class="visual-details">
-  <!-- 颜色信息 -->
+  <!-- color information -->
   <div class="colors">
-    <span class="primary-color" data-hex="#007bff" data-name="primary">主色</span>
-    <span class="secondary-color" data-hex="#6c757d" data-name="secondary">辅色</span>
-    <span class="background-color" data-hex="#f5f5f5" data-name="background">背景色</span>
-    <span class="text-color" data-hex="#333333" data-name="text">文字色</span>
+    <span class="primary-color" data-hex="#007bff" data-name="primary">Primary</span>
+    <span class="secondary-color" data-hex="#6c757d" data-name="secondary">Secondary</span>
+    <span class="background-color" data-hex="#f5f5f5" data-name="background">Background</span>
+    <span class="text-color" data-hex="#333333" data-name="text">Text</span>
   </div>
   
-  <!-- 字体信息 -->
+  <!-- font information -->
   <div class="typography">
-    <span class="font-family" data-value="Segoe UI, sans-serif">主字体</span>
-    <span class="font-sizes" data-values="12px,14px,16px,24px">字号</span>
-    <span class="font-weights" data-values="400,500,600,700">字重</span>
+    <span class="font-family" data-value="Segoe UI, sans-serif">Primary font</span>
+    <span class="font-sizes" data-values="12px,14px,16px,24px">Font sizes</span>
+    <span class="font-weights" data-values="400,500,600,700">Font weights</span>
   </div>
   
-  <!-- 间距信息 -->
+  <!-- spacing information -->
   <div class="spacing">
-    <span class="margins" data-values="8px,16px,24px">外边距</span>
-    <span class="paddings" data-values="8px,12px,16px,24px">内边距</span>
-    <span class="gaps" data-values="8px,16px">间距</span>
+    <span class="margins" data-values="8px,16px,24px">Margins</span>
+    <span class="paddings" data-values="8px,12px,16px,24px">Paddings</span>
+    <span class="gaps" data-values="8px,16px">Gaps</span>
   </div>
   
-  <!-- 圆角信息 -->
+  <!-- border-radius information -->
   <div class="borders">
-    <span class="border-radius" data-values="4px,8px,12px,50%">圆角</span>
-    <span class="border-width" data-values="1px,2px">边框宽度</span>
+    <span class="border-radius" data-values="4px,8px,12px,50%">Border radius</span>
+    <span class="border-width" data-values="1px,2px">Border width</span>
   </div>
   
-  <!-- 阴影信息 -->
+  <!-- shadow information -->
   <div class="effects">
-    <span class="box-shadow" data-value="0 2px 4px rgba(0,0,0,0.1)">阴影</span>
-    <span class="opacity" data-values="0.5,0.8,1">透明度</span>
+    <span class="box-shadow" data-value="0 2px 4px rgba(0,0,0,0.1)">Shadow</span>
+    <span class="opacity" data-values="0.5,0.8,1">Opacity</span>
   </div>
 </footer>
 ```
 
-### 2.5 完整示例
+### 2.5 Complete examples
 
-#### Low 精度
+#### Low detail
 
 ```html
 <div class="vision-description" data-detail="low" data-source="/path/to/image.png">
   <header class="image-metadata">
-    <span class="image-type">截图</span>
-    <span class="context">登录页面</span>
+    <span class="image-type">Screenshot</span>
+    <span class="context">Login page</span>
   </header>
   <main class="content-structure">
-    <section data-region="header">顶部导航栏，包含 Logo 和菜单</section>
-    <section data-region="main">居中的登录表单，包含用户名和密码输入框</section>
-    <section data-region="footer">底部版权信息</section>
+    <section data-region="header">Top navigation bar with logo and menu</section>
+    <section data-region="main">Centered login form with username and password inputs</section>
+    <section data-region="footer">Footer copyright information</section>
   </main>
 </div>
 ```
 
-#### Medium 精度
+#### Medium detail
 
 ```html
 <div class="vision-description" data-detail="medium" data-source="/path/to/image.png">
   <header class="image-metadata">
-    <span class="image-type">截图</span>
+    <span class="image-type">Screenshot</span>
     <span class="resolution">1920x1080</span>
-    <span class="color-scheme">浅色模式</span>
+    <span class="color-scheme">Light mode</span>
   </header>
   <main class="content-structure">
     <nav data-position="top" data-style="background: #333; color: white; height: 60px;">
       <ul style="display: flex; gap: 20px;">
-        <li>首页</li>
-        <li>产品</li>
-        <li>关于</li>
+        <li>Home</li>
+        <li>Products</li>
+        <li>About</li>
       </ul>
     </nav>
     <section data-layout="centered" data-style="min-height: calc(100vh - 120px); background: #f5f5f5;">
       <div data-style="background: white; padding: 40px; border-radius: 8px; width: 400px;">
-        <h1 data-style="font-size: 24px; text-align: center;">用户登录</h1>
+        <h1 data-style="font-size: 24px; text-align: center;">User Login</h1>
         <form>
-          <input type="text" placeholder="用户名" data-style="border: 1px solid #ccc; padding: 10px;"/>
-          <input type="password" placeholder="密码" data-style="border: 1px solid #ccc; padding: 10px;"/>
-          <button data-style="background: #007bff; color: white; padding: 10px; width: 100%;">登录</button>
+          <input type="text" placeholder="Username" data-style="border: 1px solid #ccc; padding: 10px;"/>
+          <input type="password" placeholder="Password" data-style="border: 1px solid #ccc; padding: 10px;"/>
+          <button data-style="background: #007bff; color: white; padding: 10px; width: 100%;">Log In</button>
         </form>
       </div>
     </section>
@@ -294,14 +294,14 @@
 </div>
 ```
 
-#### High 精度
+#### High detail
 
 ```html
 <div class="vision-description" data-detail="high" data-source="/path/to/image.png">
   <header class="image-metadata">
-    <span class="image-type">截图</span>
+    <span class="image-type">Screenshot</span>
     <span class="resolution" data-width="1920" data-height="1080">1920x1080</span>
-    <span class="color-scheme">浅色模式</span>
+    <span class="color-scheme">Light mode</span>
     <span class="font-family">Segoe UI, sans-serif</span>
   </header>
   <main class="content-structure">
@@ -314,9 +314,9 @@
                      box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
       <div class="logo" data-style="font-size: 20px; font-weight: 700; color: white;">Logo</div>
       <ul style="display: flex; gap: 24px; list-style: none; margin-left: auto;">
-        <li data-style="color: white; font-size: 14px; font-weight: 500; cursor: pointer;">首页</li>
-        <li data-style="color: white; font-size: 14px; font-weight: 500; cursor: pointer;">产品</li>
-        <li data-style="color: white; font-size: 14px; font-weight: 500; cursor: pointer;">关于</li>
+        <li data-style="color: white; font-size: 14px; font-weight: 500; cursor: pointer;">Home</li>
+        <li data-style="color: white; font-size: 14px; font-weight: 500; cursor: pointer;">Products</li>
+        <li data-style="color: white; font-size: 14px; font-weight: 500; cursor: pointer;">About</li>
       </ul>
     </nav>
     <section data-layout="flexbox" 
@@ -336,16 +336,16 @@
                         color: #1a1a1a; 
                         margin-bottom: 32px;
                         text-align: center;
-                        letter-spacing: -0.5px;">用户登录</h1>
+                        letter-spacing: -0.5px;">User Login</h1>
         <form>
           <div data-style="margin-bottom: 20px;">
             <label data-style="display: block; 
                                font-size: 14px; 
                                font-weight: 500;
                                color: #374151; 
-                               margin-bottom: 8px;">用户名</label>
+                               margin-bottom: 8px;">Username</label>
             <input type="text" 
-                   placeholder="请输入用户名" 
+                   placeholder="Enter username" 
                    data-style="width: 100%; 
                                padding: 12px 16px; 
                                border: 1px solid #d1d5db; 
@@ -362,9 +362,9 @@
                                font-size: 14px; 
                                font-weight: 500;
                                color: #374151; 
-                               margin-bottom: 8px;">密码</label>
+                               margin-bottom: 8px;">Password</label>
             <input type="password" 
-                   placeholder="请输入密码" 
+                   placeholder="Enter password" 
                    data-style="width: 100%; 
                                padding: 12px 16px; 
                                border: 1px solid #d1d5db; 
@@ -386,43 +386,43 @@
                               font-weight: 600;
                               cursor: pointer;
                               transition: background 0.2s, transform 0.1s;
-                              margin-top: 8px;">登录</button>
+                              margin-top: 8px;">Log In</button>
         </form>
         <p data-style="text-align: center; 
                        font-size: 14px; 
                        color: #6b7280; 
                        margin-top: 24px;">
-          还没有账号？<a data-style="color: #4f46e5; text-decoration: none; font-weight: 500;">立即注册</a>
+          No account yet? <a data-style="color: #4f46e5; text-decoration: none; font-weight: 500;">Sign up now</a>
         </p>
       </div>
     </section>
   </main>
   <footer class="visual-details">
     <div class="colors">
-      <span data-hex="#4f46e5" data-name="primary">主色</span>
-      <span data-hex="#1a1a1a" data-name="heading">标题色</span>
-      <span data-hex="#374151" data-name="text">文字色</span>
-      <span data-hex="#6b7280" data-name="muted">次要文字色</span>
-      <span data-hex="#f5f5f5" data-name="background">背景色</span>
-      <span data-hex="#ffffff" data-name="surface">卡片背景色</span>
-      <span data-hex="#d1d5db" data-name="border">边框色</span>
+      <span data-hex="#4f46e5" data-name="primary">Primary</span>
+      <span data-hex="#1a1a1a" data-name="heading">Heading</span>
+      <span data-hex="#374151" data-name="text">Text</span>
+      <span data-hex="#6b7280" data-name="muted">Muted text</span>
+      <span data-hex="#f5f5f5" data-name="background">Background</span>
+      <span data-hex="#ffffff" data-name="surface">Card background</span>
+      <span data-hex="#d1d5db" data-name="border">Border</span>
     </div>
     <div class="typography">
-      <span data-family="Segoe UI, sans-serif">主字体</span>
-      <span data-sizes="14px,16px,20px,28px">字号</span>
-      <span data-weights="400,500,600,700">字重</span>
-      <span data-line-heights="1.5,1.75">行高</span>
+      <span data-family="Segoe UI, sans-serif">Primary font</span>
+      <span data-sizes="14px,16px,20px,28px">Font sizes</span>
+      <span data-weights="400,500,600,700">Font weights</span>
+      <span data-line-heights="1.5,1.75">Line heights</span>
     </div>
     <div class="spacing">
-      <span data-margins="8px,20px,24px,32px">外边距</span>
-      <span data-paddings="12px,16px,24px,48px">内边距</span>
+      <span data-margins="8px,20px,24px,32px">Margins</span>
+      <span data-paddings="12px,16px,24px,48px">Paddings</span>
     </div>
     <div class="borders">
-      <span data-radius="8px,12px">圆角</span>
-      <span data-width="1px">边框宽度</span>
+      <span data-radius="8px,12px">Border radius</span>
+      <span data-width="1px">Border width</span>
     </div>
     <div class="effects">
-      <span data-shadow="0 4px 6px rgba(0,0,0,0.05), 0 10px 15px rgba(0,0,0,0.1)">阴影</span>
+      <span data-shadow="0 4px 6px rgba(0,0,0,0.05), 0 10px 15px rgba(0,0,0,0.1)">Shadow</span>
     </div>
   </footer>
 </div>
@@ -430,9 +430,9 @@
 
 ---
 
-## 三、JSON 输出规范
+## 3. JSON output specification
 
-### 3.1 顶层结构
+### 3.1 Top-level structure
 
 ```json
 {
@@ -445,16 +445,16 @@
 }
 ```
 
-| 字段 | 类型 | 说明 |
-|------|------|------|
-| version | string | 规范版本 |
-| timestamp | string | ISO 8601 格式时间戳 |
-| images | array | 图片描述数组 |
-| videos | array | 视频描述数组 |
-| audios | array | 音频描述数组 |
-| errors | array | 错误信息数组 |
+| Field | Type | Description |
+|-------|------|-------------|
+| version | string | Specification version |
+| timestamp | string | ISO 8601 timestamp |
+| images | array | Image description array |
+| videos | array | Video description array |
+| audios | array | Audio description array |
+| errors | array | Error information array |
 
-### 3.2 媒体对象（通用）
+### 3.2 Media object (common)
 
 ```json
 {
@@ -467,24 +467,24 @@
 }
 ```
 
-| 字段 | 类型 | 适用类型 | 说明 |
-|------|------|----------|------|
-| source | string | 全部 | 素材来源（路径/URL/data URI） |
-| detail_level | string | 全部 | low / medium / high |
-| media_type | string | 全部 | image / video / audio |
-| description | string | 全部 | 模型生成的结构化描述 |
-| model | string | 全部 | 生成描述的模型名称（可追溯性） |
-| quality | string | 全部（仅 openai provider 产出） | 可选: retried（拒答后重试成功）/ refused（仍拒答，内容不可信） |
-| processing | object | image（仅 openai） | 长图切片标记: {method:"tiling", slices:N} |
-| fallback | object | video（仅 openai） | 降级标记: {from,to,method,trigger?,limitation} |
-| fps | float | video | 抽帧率 [0.1, 10] |
+| Field | Type | Applies to | Description |
+|-------|------|------------|-------------|
+| source | string | all | Asset source (path/URL/data URI) |
+| detail_level | string | all | low / medium / high |
+| media_type | string | all | image / video / audio |
+| description | string | all | Structured description generated by the model |
+| model | string | all | Name of the model that generated the description (traceability) |
+| quality | string | all (only produced by the openai provider) | Optional: retried (retry succeeded after refusal) / refused (still refused; content untrustworthy) |
+| processing | object | image (openai only) | Long-image tiling marker: {method:"tiling", slices:N} |
+| fallback | object | video (openai only) | Fallback marker: {from,to,method,trigger?,limitation} |
+| fps | float | video | Frame rate [0.1, 10] |
 | media_resolution | string | video | default / max |
-| format | string | audio | 音频文件 MIME 类型（如 audio/mp4、audio/mpeg） |
-| metadata / structure / text_content / colors / typography / spacing / borders / effects | object | image | 见 3.3~3.11（图片专用） |
+| format | string | audio | Audio file MIME type (e.g., audio/mp4, audio/mpeg) |
+| metadata / structure / text_content / colors / typography / spacing / borders / effects | object | image | See 3.3~3.11 (image-specific) |
 
-> **可复现性声明**：VLM 输出具有生成性，同一素材多次调用描述可能存在差异；`high` 精度旨在尽力还原，不保证像素级精确。模型可能偶发拒答（声称无法处理素材）——此时 `quality="refused"` 会被标记，调用方应视为不可信输出。
+> **Reproducibility statement**: VLM output is generative — repeated calls on the same asset may differ. `high` detail aims for best-effort fidelity, not pixel-perfect accuracy. Models may occasionally refuse (claiming they cannot process the asset) — in that case `quality="refused"` is marked and callers should treat the output as untrustworthy.
 
-### 3.3 metadata 对象
+### 3.3 metadata object
 
 ```json
 {
@@ -499,17 +499,17 @@
 }
 ```
 
-**type 可选值**：
-- `screenshot`: 截图
-- `photo`: 照片
-- `diagram`: 图表
-- `chart`: 数据图表
-- `icon`: 图标
-- `illustration`: 插图
-- `ui_design`: UI 设计稿
-- `wireframe`: 线框图
+**type values**:
+- `screenshot`: screenshot
+- `photo`: photo
+- `diagram`: diagram
+- `chart`: data chart
+- `icon`: icon
+- `illustration`: illustration
+- `ui_design`: UI design mockup
+- `wireframe`: wireframe
 
-### 3.4 structure 对象
+### 3.4 structure object
 
 ```json
 {
@@ -531,24 +531,24 @@
 }
 ```
 
-**region.type 可选值**：
-- `navigation`: 导航
-- `header`: 页头
-- `main`: 主内容
-- `sidebar`: 侧边栏
-- `footer`: 页脚
-- `section`: 区域
-- `article`: 文章
-- `card`: 卡片
-- `form`: 表单
-- `modal`: 弹窗
+**region.type values**:
+- `navigation`: navigation
+- `header`: page header
+- `main`: main content
+- `sidebar`: sidebar
+- `footer`: page footer
+- `section`: section
+- `article`: article
+- `card`: card
+- `form`: form
+- `modal`: modal
 
-### 3.5 元素对象
+### 3.5 Element object
 
 ```json
 {
   "type": "button",
-  "text": "登录",
+  "text": "Log In",
   "style": {
     "background": "#4f46e5",
     "color": "#ffffff",
@@ -564,28 +564,28 @@
 }
 ```
 
-**element.type 可选值**：
-- `heading`: 标题
-- `paragraph`: 段落
-- `button`: 按钮
-- `input`: 输入框
-- `select`: 下拉框
-- `checkbox`: 复选框
-- `radio`: 单选框
-- `link`: 链接
-- `image`: 图片
-- `icon`: 图标
-- `list`: 列表
-- `table`: 表格
-- `form`: 表单
-- `text`: 文本
+**element.type values**:
+- `heading`: heading
+- `paragraph`: paragraph
+- `button`: button
+- `input`: input
+- `select`: select
+- `checkbox`: checkbox
+- `radio`: radio
+- `link`: link
+- `image`: image
+- `icon`: icon
+- `list`: list
+- `table`: table
+- `form`: form
+- `text`: text
 
-### 3.6 text_content 数组
+### 3.6 text_content array
 
 ```json
 [
   {
-    "text": "用户登录",
+    "text": "User Login",
     "type": "heading",
     "level": 1,
     "position": {
@@ -596,7 +596,7 @@
     }
   },
   {
-    "text": "请输入用户名",
+    "text": "Enter username",
     "type": "placeholder",
     "position": {
       "x": 100,
@@ -608,7 +608,7 @@
 ]
 ```
 
-### 3.7 colors 对象
+### 3.7 colors object
 
 ```json
 {
@@ -625,7 +625,7 @@
 }
 ```
 
-### 3.8 typography 对象
+### 3.8 typography object
 
 ```json
 {
@@ -637,7 +637,7 @@
 }
 ```
 
-### 3.9 spacing 对象
+### 3.9 spacing object
 
 ```json
 {
@@ -647,7 +647,7 @@
 }
 ```
 
-### 3.10 borders 对象
+### 3.10 borders object
 
 ```json
 {
@@ -658,7 +658,7 @@
 }
 ```
 
-### 3.11 effects 对象
+### 3.11 effects object
 
 ```json
 {
@@ -669,9 +669,9 @@
 }
 ```
 
-### 3.12 完整示例
+### 3.12 Complete examples
 
-#### Low 精度
+#### Low detail
 
 ```json
 {
@@ -688,23 +688,23 @@
         "regions": [
           {
             "type": "navigation",
-            "description": "顶部导航栏，包含 Logo 和菜单"
+            "description": "Top navigation bar with logo and menu"
           },
           {
             "type": "main",
-            "description": "居中的登录表单"
+            "description": "Centered login form"
           },
           {
             "type": "footer",
-            "description": "底部版权信息"
+            "description": "Footer copyright information"
           }
         ]
       },
       "text_content": [
-        "用户登录",
-        "用户名",
-        "密码",
-        "登录"
+        "User Login",
+        "Username",
+        "Password",
+        "Log In"
       ]
     }
   ],
@@ -714,7 +714,7 @@
 }
 ```
 
-#### Medium 精度
+#### Medium detail
 
 ```json
 {
@@ -746,7 +746,7 @@
             "children": [
               {
                 "type": "list",
-                "items": ["首页", "产品", "关于"]
+                "items": ["Home", "Products", "About"]
               }
             ]
           },
@@ -770,7 +770,7 @@
                   {
                     "type": "heading",
                     "level": 1,
-                    "text": "用户登录"
+                    "text": "User Login"
                   },
                   {
                     "type": "form",
@@ -778,16 +778,16 @@
                       {
                         "type": "input",
                         "input_type": "text",
-                        "placeholder": "用户名"
+                        "placeholder": "Username"
                       },
                       {
                         "type": "input",
                         "input_type": "password",
-                        "placeholder": "密码"
+                        "placeholder": "Password"
                       },
                       {
                         "type": "button",
-                        "text": "登录"
+                        "text": "Log In"
                       }
                     ]
                   }
@@ -799,31 +799,31 @@
       },
       "text_content": [
         {
-          "text": "首页",
+          "text": "Home",
           "type": "link"
         },
         {
-          "text": "产品",
+          "text": "Products",
           "type": "link"
         },
         {
-          "text": "关于",
+          "text": "About",
           "type": "link"
         },
         {
-          "text": "用户登录",
+          "text": "User Login",
           "type": "heading"
         },
         {
-          "text": "用户名",
+          "text": "Username",
           "type": "label"
         },
         {
-          "text": "密码",
+          "text": "Password",
           "type": "label"
         },
         {
-          "text": "登录",
+          "text": "Log In",
           "type": "button"
         }
       ],
@@ -841,7 +841,7 @@
 }
 ```
 
-#### High 精度
+#### High detail
 
 ```json
 {
@@ -895,7 +895,7 @@
                 },
                 "items": [
                   {
-                    "text": "首页",
+                    "text": "Home",
                     "style": {
                       "color": "#ffffff",
                       "font_size": "14px",
@@ -903,7 +903,7 @@
                     }
                   },
                   {
-                    "text": "产品",
+                    "text": "Products",
                     "style": {
                       "color": "#ffffff",
                       "font_size": "14px",
@@ -911,7 +911,7 @@
                     }
                   },
                   {
-                    "text": "关于",
+                    "text": "About",
                     "style": {
                       "color": "#ffffff",
                       "font_size": "14px",
@@ -947,7 +947,7 @@
                   {
                     "type": "heading",
                     "level": 1,
-                    "text": "用户登录",
+                    "text": "User Login",
                     "style": {
                       "font_size": "28px",
                       "font_weight": "700",
@@ -968,7 +968,7 @@
                         "children": [
                           {
                             "type": "label",
-                            "text": "用户名",
+                            "text": "Username",
                             "style": {
                               "display": "block",
                               "font_size": "14px",
@@ -980,7 +980,7 @@
                           {
                             "type": "input",
                             "input_type": "text",
-                            "placeholder": "请输入用户名",
+                            "placeholder": "Enter username",
                             "style": {
                               "width": "100%",
                               "padding": "12px 16px",
@@ -1002,7 +1002,7 @@
                         "children": [
                           {
                             "type": "label",
-                            "text": "密码",
+                            "text": "Password",
                             "style": {
                               "display": "block",
                               "font_size": "14px",
@@ -1014,7 +1014,7 @@
                           {
                             "type": "input",
                             "input_type": "password",
-                            "placeholder": "请输入密码",
+                            "placeholder": "Enter password",
                             "style": {
                               "width": "100%",
                               "padding": "12px 16px",
@@ -1030,7 +1030,7 @@
                       },
                       {
                         "type": "button",
-                        "text": "登录",
+                        "text": "Log In",
                         "style": {
                           "width": "100%",
                           "padding": "12px 24px",
@@ -1048,7 +1048,7 @@
                   },
                   {
                     "type": "text",
-                    "text": "还没有账号？立即注册",
+                    "text": "No account yet? Sign up now",
                     "style": {
                       "text_align": "center",
                       "font_size": "14px",
@@ -1069,52 +1069,52 @@
           "position": { "x": 20, "y": 20, "width": 60, "height": 24 }
         },
         {
-          "text": "首页",
+          "text": "Home",
           "type": "link",
           "position": { "x": 1600, "y": 22, "width": 40, "height": 20 }
         },
         {
-          "text": "产品",
+          "text": "Products",
           "type": "link",
           "position": { "x": 1660, "y": 22, "width": 40, "height": 20 }
         },
         {
-          "text": "关于",
+          "text": "About",
           "type": "link",
           "position": { "x": 1720, "y": 22, "width": 40, "height": 20 }
         },
         {
-          "text": "用户登录",
+          "text": "User Login",
           "type": "heading",
           "position": { "x": 750, "y": 300, "width": 420, "height": 36 }
         },
         {
-          "text": "用户名",
+          "text": "Username",
           "type": "label",
           "position": { "x": 750, "y": 360, "width": 420, "height": 20 }
         },
         {
-          "text": "请输入用户名",
+          "text": "Enter username",
           "type": "placeholder",
           "position": { "x": 750, "y": 388, "width": 420, "height": 48 }
         },
         {
-          "text": "密码",
+          "text": "Password",
           "type": "label",
           "position": { "x": 750, "y": 456, "width": 420, "height": 20 }
         },
         {
-          "text": "请输入密码",
+          "text": "Enter password",
           "type": "placeholder",
           "position": { "x": 750, "y": 484, "width": 420, "height": 48 }
         },
         {
-          "text": "登录",
+          "text": "Log In",
           "type": "button",
           "position": { "x": 750, "y": 560, "width": 420, "height": 48 }
         },
         {
-          "text": "还没有账号？立即注册",
+          "text": "No account yet? Sign up now",
           "type": "text",
           "position": { "x": 750, "y": 632, "width": 420, "height": 20 }
         }
@@ -1164,156 +1164,158 @@
 
 ---
 
-## 四、错误对象
+## 4. Error object
 
 ```json
 {
   "source": "/path/to/image.png",
   "error_type": "file_not_found",
-  "error_message": "文件不存在: /path/to/image.png",
+  "error_message": "File not found: /path/to/image.png",
   "timestamp": "2024-01-01T12:00:00Z"
 }
 ```
 
-**error_type 可选值**：
-- `file_not_found`: 文件不存在
-- `invalid_url`: URL 无法访问
-- `api_error`: API 调用失败
-- `timeout`: 请求超时
-- `recognition_failed`: 模型无法识别素材
-- `invalid_format`: 不支持的素材格式
-- `file_too_large`: 文件过大（含长图切片超上限）
-- `model_no_capability`: 模型不支持该素材类型且无降级路径
+**error_type values**:
+- `file_not_found`: file does not exist
+- `invalid_url`: URL not reachable
+- `api_error`: API call failed
+- `timeout`: request timed out
+- `recognition_failed`: model could not recognize the asset
+- `invalid_format`: unsupported asset format
+- `file_too_large`: file too large (including long-image tiling over the limit)
+- `model_no_capability`: model does not support this media type and there is no fallback path
 
 ---
 
-## 五、Prompt 模板
+## 5. Prompt templates
 
-### 5.1 Low 精度 Prompt
+> The prompts below are exactly what vision.py sends to the model. They instruct the model to produce **English** descriptions. Text content itself (UI labels, subtitles, dialogue) is always extracted verbatim in its original language.
 
-```
-请用中文简要描述这张图片的主要内容。
-
-要求：
-1. 说明图片类型（截图、照片、图表等）
-2. 描述主要内容区域和布局
-3. 列出关键文本内容
-4. 使用简洁的描述，不需要详细样式信息
-
-请使用结构化的方式描述。
-```
-
-### 5.2 Medium 精度 Prompt
+### 5.1 Low detail — image
 
 ```
-请用中文详细描述这张图片的结构。
+Describe the main content of this image briefly in English.
 
-要求：
-1. 说明图片类型和整体布局
-2. 描述各区域的元素类型和位置关系
-3. 列出主要样式信息（背景色、文字色等）
-4. 列出所有可见的文本内容
-5. 使用结构化的描述方式
+Requirements:
+1. State the image type (screenshot, photo, diagram, etc.)
+2. Describe the main content areas and layout
+3. List key text content
+4. Use a concise description; no detailed style information needed
 
-请使用结构化的描述方式。
+Use a structured description.
 ```
 
-### 5.3 High 精度 Prompt
+### 5.2 Medium detail — image
 
 ```
-请用中文精确描述这张图片的所有细节。
+Describe the structure of this image in detail in English.
 
-要求：
-1. 说明图片类型、分辨率、色彩模式
-2. 描述完整的元素层级结构
-3. 列出精确的样式信息（字号、边距、圆角、阴影等）
-4. 列出所有可见的文本内容
-5. 描述交互元素（按钮、输入框等）的状态
-6. 列出颜色、字体、间距的详细信息
-7. 尽可能精确地描述所有视觉细节
+Requirements:
+1. State the image type and overall layout
+2. Describe the element types and positional relationships of each area
+3. List the main style information (background color, text color, etc.)
+4. List all visible text content
+5. Use a structured description
 
-请使用结构化的描述方式。
+Use a structured description.
 ```
 
-### 5.4 视频 Low 精度 Prompt
+### 5.3 High detail — image
 
 ```
-请用中文简要描述这个视频的主要内容。
+Describe all details of this image precisely in English.
 
-要求：
-1. 说明视频类型（演示视频、录屏、宣传片、监控录像等）
-2. 概述视频的主题和主要场景
-3. 按时间顺序列出关键事件或动作
-4. 如有字幕或画面文本，列出关键文字
-5. 使用简洁的结构化描述
+Requirements:
+1. State the image type, resolution, and color scheme
+2. Describe the complete element hierarchy
+3. List precise style information (font size, margins, border radius, shadows, etc.)
+4. List all visible text content
+5. Describe the state of interactive elements (buttons, inputs, etc.)
+6. List detailed color, font, and spacing information
+7. Describe all visual details as precisely as possible
+
+Use a structured description.
 ```
 
-### 5.5 视频 Medium 精度 Prompt
+### 5.4 Video — low detail
 
 ```
-请用中文详细描述这个视频的内容结构。
+Describe this video briefly in English.
 
-要求：
-1. 说明视频类型、时长、画面风格
-2. 按时间线分段描述场景（每段注明起止时间、场景内容、人物/物体、动作）
-3. 描述主要人物或物体的外观和位置变化
-4. 列出所有可见的文本内容（字幕、标题、UI 文字等）
-5. 描述音频特征（背景音乐、旁白、对话、音效）
-6. 说明镜头语言（景别、角度、运动、转场）
-7. 使用结构化描述方式
+Requirements:
+1. State the video type (demo, screen recording, promo, surveillance footage, etc.)
+2. Summarize the topic and main scenes
+3. List key events or actions in chronological order
+4. If subtitles or on-screen text exist, list the key text
+5. Use a concise structured description
 ```
 
-### 5.6 视频 High 精度 Prompt
+### 5.5 Video — medium detail
 
 ```
-请用中文精确描述这个视频的所有细节。
+Describe the content structure of this video in detail in English.
 
-要求：
-1. 说明视频类型、时长、分辨率、帧率、画面比例
-2. 按时间线精确分段（起止时间精确到秒），描述每个片段的完整内容
-3. 描述所有人物（外貌、衣着、表情、动作）和物体
-4. 完整列出所有字幕、旁白、对话和画面文本
-5. 描述镜头语言（景别、角度、运动、转场方式）
-6. 描述画面风格（色调、光线、特效）
-7. 描述音频细节（音轨内容、音量变化、背景声）
-8. 尽可能精确地还原所有时序细节
+Requirements:
+1. State the video type, duration, and visual style
+2. Segment the scenes along a timeline (note start/end time, scene content, people/objects, actions for each segment)
+3. Describe the appearance and position changes of main people or objects
+4. List all visible text content (subtitles, titles, UI text, etc.)
+5. Describe audio characteristics (background music, narration, dialogue, sound effects)
+6. Explain the cinematography (shot size, angle, movement, transitions)
+7. Use a structured description
 ```
 
-### 5.7 音频 Low 精度 Prompt
+### 5.6 Video — high detail
 
 ```
-请用中文简要描述这个音频的主要内容。
+Describe all details of this video precisely in English.
 
-要求：
-1. 说明音频类型（语音、音乐、播客、会议录音等）
-2. 概述主题和要点
-3. 如为语音，列出主要说话内容和结论
-4. 使用简洁的结构化描述
+Requirements:
+1. State the video type, duration, resolution, frame rate, and aspect ratio
+2. Segment precisely along the timeline (start/end to the second) and describe the full content of each segment
+3. Describe all people (appearance, clothing, expressions, actions) and objects
+4. List all subtitles, narration, dialogue, and on-screen text in full
+5. Describe the cinematography (shot size, angle, movement, transitions)
+6. Describe the visual style (color grading, lighting, effects)
+7. Describe audio details (track content, volume changes, background sounds)
+8. Reproduce all temporal details as precisely as possible
 ```
 
-### 5.8 音频 Medium 精度 Prompt
+### 5.7 Audio — low detail
 
 ```
-请用中文详细描述这个音频的内容。
+Describe this audio briefly in English.
 
-要求：
-1. 说明音频类型、时长
-2. 如为语音：说明说话人数量、语言，按内容分段总结主题和要点
-3. 如为音乐：描述风格、节奏、乐器、人声
-4. 描述背景音、音效等环境信息
-5. 列出关键信息（数字、名称、结论等）
-6. 使用结构化描述方式
+Requirements:
+1. State the audio type (speech, music, podcast, meeting recording, etc.)
+2. Summarize the topic and key points
+3. If it is speech, list the main spoken content and conclusions
+4. Use a concise structured description
 ```
 
-### 5.9 音频 High 精度 Prompt
+### 5.8 Audio — medium detail
 
 ```
-请用中文精确描述这个音频的所有细节。
+Describe the content of this audio in detail in English.
 
-要求：
-1. 说明音频类型、时长
-2. 如为语音：区分说话人，尽量完整转录（逐字稿），标注语气和停顿，指出关键信息
-3. 如为音乐：描述结构（前奏、主歌、副歌等）、乐器、节奏型
-4. 描述所有可听到的声音元素及其大致出现时间
-5. 尽可能精确地还原所有音频内容
+Requirements:
+1. State the audio type and duration
+2. If speech: state the number of speakers and language, then summarize topics and key points by segment
+3. If music: describe the style, rhythm, instruments, and vocals
+4. Describe background sounds, sound effects, and other ambient information
+5. List key information (numbers, names, conclusions, etc.)
+6. Use a structured description
+```
+
+### 5.9 Audio — high detail
+
+```
+Describe all details of this audio precisely in English.
+
+Requirements:
+1. State the audio type and duration
+2. If speech: distinguish speakers, transcribe as completely as possible (verbatim), note tone and pauses, and point out key information
+3. If music: describe the structure (intro, verse, chorus, etc.), instruments, and rhythm patterns
+4. Describe all audible sound elements and their approximate timing
+5. Reproduce all audio content as precisely as possible
 ```
