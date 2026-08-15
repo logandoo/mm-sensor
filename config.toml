@@ -1,0 +1,47 @@
+# Vision Skill 配置文件
+#
+# 支持的 provider: openai | anthropic
+# - openai: 适用于 OpenAI、Azure OpenAI、本地部署的兼容模型（含各类 v1 兼容网关）
+# - anthropic: 适用于 Claude 系列模型（仅支持图片）
+#
+# 全模态说明: 部分模型支持图片 (image_url)、视频 (video_url)、音频 (input_audio) 联合理解；
+# 只支持图片的模型会自动降级为视频抽帧多图描述。API 密钥支持环境变量引用（如 ${MY_VISION_KEY}）。
+[vision]
+provider = "openai"                              # 提供商: openai | anthropic
+base_url = "https://api.openai.com/v1"           # API 地址
+api_key = ""                                     # API 密钥（支持环境变量: ${ENV_VAR}）
+model_name = "gpt-4o"                            # 模型名称
+max_tokens = 16384                               # 最大输出 token (结构化描述需要较大值)
+temperature = 0.1                                # 温度参数（低值确保一致性）
+timeout = 300                                    # 请求超时（秒）
+
+# ---- 媒体处理参数 ----
+max_media_mb = 50                                # 本地媒体文件 Base64 大小上限（MB）；超过会自动用 ffmpeg 压缩（视频/音频）
+fps = 2.0                                        # 视频抽帧率，范围 [0.1, 10]（仅视频有效，越高时序越精细）
+media_resolution = "default"                     # 视频帧分辨率档次: "default" | "max"
+# media_capabilities = ["image", "video", "audio"]  # 模型支持的素材类型
+#   - 留空/缺省 = 假定支持全部三种（向后兼容）
+#   - 只支持图片的模型填 ["image"]：视频会自动降级为抽帧多图描述，音频会跳过并输出提示（skipped: model_no_audio_capability，建议 ASR 转录）
+#   - API 报"模态不支持"类错误时，视频会自动按抽帧方式降级重试一次
+# image_detail = "medium"                        # 图片 detail 参数（openai 官方用 low/medium/high；部分网关不支持该字段，默认留空不发送）
+# system_prompt = "..."                          # 可选系统提示词（留空则只发送用户消息）
+
+# Anthropic 配置示例（仅支持图片）
+# [vision]
+# provider = "anthropic"
+# base_url = "https://api.anthropic.com"
+# api_key = "sk-ant-xxx"
+# model_name = "claude-3-5-sonnet-20241022"
+# max_tokens = 4096
+# temperature = 0.1
+# timeout = 30
+
+# 本地模型配置示例（如 Ollama、LocalAI 等，仅支持图片）
+# [vision]
+# provider = "openai"
+# base_url = "http://localhost:11434/v1"
+# api_key = "ollama"
+# model_name = "llava"
+# max_tokens = 4096
+# temperature = 0.1
+# timeout = 60
