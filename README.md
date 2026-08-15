@@ -185,6 +185,8 @@ Three ways to use it: let Codex auto-load by description, pick it in `/skills`, 
 - Agent doesn't support the skill mechanism? No problem — `vision.py` is a standalone CLI. `python3 vision.py /path/to/img.png` works anywhere; you just lose the discipline of "media must go through this door."
 - This open-source copy is functionally identical to the dev version, minus the test suite, test media, and any real API key — `config.toml` ships with placeholder values. First thing after installing: put in your own key.
 
+If manual copying feels like too much work, just hand this repository's URL to your agent and let it install itself — that's how you do things in the agent era, right?
+
 ## Files
 
 | File | Purpose |

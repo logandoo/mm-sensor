@@ -185,6 +185,8 @@ cp -r mm-sensor /path/to/project/.agents/skills/
 - 若你的 agent 不支持 skill 机制，也没关系——`vision.py` 本身就是个独立 CLI 工具，直接 `python3 vision.py /path/to/img.png` 就能用，只是少了"强制走这条路"的纪律约束。
 - 本开源副本与开发版功能完全一致，只是不含测试套件、测试媒体和真实 API key，`config.toml` 里是占位配置。装完第一件事：填自己的 key。
 
+如果你觉得手动添加太麻烦，那么直接把这个仓库的地址给 agent，然后让它自己安装吧——这才是 agent 时代的正确操作，不是么？
+
 ## 文件清单
 
 | 文件 | 用途 |
